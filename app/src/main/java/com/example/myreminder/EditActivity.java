@@ -35,6 +35,7 @@ public class EditActivity extends Activity {
         time = Ui.button(root, "", () -> new TimePickerDialog(this, (v, h, m) -> {
             cal.set(Calendar.HOUR_OF_DAY, h); cal.set(Calendar.MINUTE, m); labels();
         }, cal.get(Calendar.HOUR_OF_DAY), cal.get(Calendar.MINUTE), DateFormat.is24HourFormat(this)).show());
+        date.setCompoundDrawablesWithIntrinsicBounds(R.drawable.icon, 0, 0, 0);
         labels();
         Ui.button(root, "Choose alarm tone", this::pickTone);
         Ui.add(root, new TextView(this)).setText("Alarm volume");

@@ -11,3 +11,16 @@ android {
     }
     compileOptions { sourceCompatibility JavaVersion.VERSION_17; targetCompatibility JavaVersion.VERSION_17 }
 }
+
+// Downloads the footer logo once, before the first build.
+def logo = file('src/main/res/drawable-nodpi/erichard_logo.png')
+tasks.register('fetchLogo') {
+    onlyIf { !logo.exists() }
+    doLast {
+        try {
+            def bytes = new URL('https://erichard.online/assets/uploads/logos/img_6aabb5dbe3d538.13746726.png').bytes
+            if (bytes.length > 8 && bytes[1] == (byte) 'P') { logo.parentFile.mkdirs(); logo.bytes = bytes }
+        } catch (IOException ex) { logger.warn("Logo not downloaded: ${ex.message}") }
+    }
+}
+preBuild.dependsOn 'fetchLogo'
