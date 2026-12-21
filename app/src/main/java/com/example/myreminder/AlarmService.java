@@ -14,15 +14,18 @@ public class AlarmService extends Service {
         Event e = Event.find(this, i.getIntExtra("id", 0));
         String title = e == null ? "Reminder" : e.title;
 
-        NotificationManager nm = getSystemService(NotificationManager.class);
-        NotificationChannel ch = new NotificationChannel("alarm", "Alarms", NotificationManager.IMPORTANCE_HIGH);
-        ch.setSound(null, null);
-        nm.createNotificationChannel(ch);
+        Notification.Builder builder;
+        if (Build.VERSION.SDK_INT >= 26) {
+            NotificationChannel ch = new NotificationChannel("alarm", "Alarms", NotificationManager.IMPORTANCE_HIGH);
+            ch.setSound(null, null);
+            getSystemService(NotificationManager.class).createNotificationChannel(ch);
+            builder = new Notification.Builder(this, "alarm");
+        } else builder = new Notification.Builder(this).setPriority(Notification.PRIORITY_MAX);
         PendingIntent full = PendingIntent.getActivity(this, 1,
             new Intent(this, AlarmActivity.class).putExtra("title", title), Alarms.FLAGS);
         PendingIntent stop = PendingIntent.getService(this, 2,
             new Intent(this, AlarmService.class).setAction("STOP"), Alarms.FLAGS);
-        startForeground(1, new Notification.Builder(this, "alarm")
+        startForeground(1, builder
             .setSmallIcon(R.drawable.icon).setContentTitle(title).setContentText("Tap to open")
             .setCategory(Notification.CATEGORY_ALARM).setFullScreenIntent(full, true).setContentIntent(full)
             .addAction(new Notification.Action.Builder(null, "STOP", stop).build()).build());
@@ -38,9 +41,13 @@ public class AlarmService extends Service {
             Math.round(am.getStreamMaxVolume(AudioManager.STREAM_ALARM) * e.volume / 100f), 0);
         Uri def = RingtoneManager.getDefaultUri(RingtoneManager.TYPE_ALARM);
         if (!play(e.tone.isEmpty() ? def : Uri.parse(e.tone))) play(def);
-        if (e.vibrate) getSystemService(Vibrator.class).vibrate(
-            VibrationEffect.createWaveform(new long[]{0, 800, 600}, 0),
-            new AudioAttributes.Builder().setUsage(AudioAttributes.USAGE_ALARM).build());
+        if (e.vibrate) {
+            Vibrator v = getSystemService(Vibrator.class);
+            long[] pattern = {0, 800, 600};
+            AudioAttributes alarm = new AudioAttributes.Builder().setUsage(AudioAttributes.USAGE_ALARM).build();
+            if (Build.VERSION.SDK_INT >= 26) v.vibrate(VibrationEffect.createWaveform(pattern, 0), alarm);
+            else v.vibrate(pattern, 0, alarm);
+        }
     }
 
     private boolean play(Uri uri) {

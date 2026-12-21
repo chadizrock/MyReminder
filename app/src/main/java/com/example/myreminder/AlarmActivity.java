@@ -7,8 +7,11 @@ import android.widget.*;
 public class AlarmActivity extends Activity {
     @Override protected void onCreate(Bundle b) {
         super.onCreate(b);
-        setShowWhenLocked(true);
-        setTurnScreenOn(true);
+        if (android.os.Build.VERSION.SDK_INT >= 27) {
+            setShowWhenLocked(true);
+            setTurnScreenOn(true);
+        } else getWindow().addFlags(android.view.WindowManager.LayoutParams.FLAG_SHOW_WHEN_LOCKED
+            | android.view.WindowManager.LayoutParams.FLAG_TURN_SCREEN_ON);
         LinearLayout root = Ui.column(this);
         root.setGravity(android.view.Gravity.CENTER);
         TextView t = Ui.add(root, new TextView(this));

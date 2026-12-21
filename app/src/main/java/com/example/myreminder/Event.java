@@ -25,7 +25,7 @@ public class Event {
                 list.add(e);
             }
         } catch (JSONException ex) { android.util.Log.e("Event", "load", ex); }
-        list.sort((x, y) -> x.pinned != y.pinned ? (x.pinned ? -1 : 1) : Long.compare(x.time, y.time));
+        Collections.sort(list, (x, y) -> x.pinned != y.pinned ? (x.pinned ? -1 : 1) : Long.compare(x.time, y.time));
         return list;
     }
 
@@ -43,7 +43,7 @@ public class Event {
     /** Replaces the event with this id; removes it when e is null. */
     static void put(Context c, int id, Event e) {
         List<Event> list = all(c);
-        list.removeIf(x -> x.id == id);
+        for (Iterator<Event> it = list.iterator(); it.hasNext(); ) if (it.next().id == id) it.remove();
         if (e != null) list.add(e);
         JSONArray a = new JSONArray();
         try {
